@@ -1,0 +1,354 @@
+{
+  "info": {
+    "name": "DevConnect Lab 01 (Group A)",
+    "description": "Postman collection covering Health, Developer, and Project endpoints (CRUD, PUT, PATCH with omitted vs explicit null handling, skill search, projects-by-developer, and 400/404/409 error cases). Update the baseUrl variable if running on a port other than 8080.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "developerId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "projectId",
+      "value": "1",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/health"
+          }
+        },
+        {
+          "name": "API Status",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/status"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Developers",
+      "item": [
+        {
+          "name": "Create Developer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const data = pm.response.json();",
+                  "    pm.collectionVariables.set('developerId', data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Rohan Verma\",\n  \"email\": \"rohan.verma@devconnect.io\",\n  \"phoneNumber\": \"+919822334455\",\n  \"bio\": \"Backend Java and Spring Boot engineer\",\n  \"githubUrl\": \"https://github.com/rohan-verma\",\n  \"linkedInUrl\": \"https://linkedin.com/in/rohan-verma\",\n  \"yearsOfExperience\": 3.5,\n  \"skillIds\": [1, 2]\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/developers"
+          }
+        },
+        {
+          "name": "List All Developers",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/developers"
+          }
+        },
+        {
+          "name": "Get Developer By ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/developers/{{developerId}}"
+          }
+        },
+        {
+          "name": "Search Developers By Skill (Matching)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/developers/search?skill=java"
+          }
+        },
+        {
+          "name": "Search Developers By Skill (Non-Matching)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/developers/search?skill=Rust"
+          }
+        },
+        {
+          "name": "Full Update Developer (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Rohan V.\",\n  \"email\": \"rohan.verma@devconnect.io\",\n  \"phoneNumber\": \"+919822334455\",\n  \"bio\": \"Senior Java and PostgreSQL engineer\",\n  \"linkedInUrl\": \"https://linkedin.com/in/rohan-v\",\n  \"yearsOfExperience\": 4.5,\n  \"skillIds\": [1, 3]\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/developers/{{developerId}}"
+          }
+        },
+        {
+          "name": "Partial Update Developer (PATCH - Bio & GitHub Only)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bio\": \"Staff Backend Engineer\",\n  \"githubUrl\": \"https://github.com/rohan-staff\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/developers/{{developerId}}"
+          }
+        },
+        {
+          "name": "Partial Update Developer (PATCH - Explicit Null Clear)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"linkedInUrl\": null\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/developers/{{developerId}}"
+          }
+        },
+        {
+          "name": "Error - Duplicate Developer (409 Conflict)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Rohan Verma Duplicate\",\n  \"email\": \"rohan.verma@devconnect.io\",\n  \"phoneNumber\": \"+919822334455\",\n  \"bio\": \"Duplicate test\",\n  \"yearsOfExperience\": 2.0\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/developers"
+          }
+        },
+        {
+          "name": "Error - Unknown Developer ID (404 Not Found)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/developers/99999"
+          }
+        },
+        {
+          "name": "Error - PATCH Explicit Null Required Field (400 Bad Request)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": null\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/developers/{{developerId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Projects",
+      "item": [
+        {
+          "name": "Create Project",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const data = pm.response.json();",
+                  "    pm.collectionVariables.set('projectId', data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"projectTitle\": \"DevConnect Matcher\",\n  \"description\": \"Developer skill matching microservice\",\n  \"githubUrl\": \"https://github.com/devconnect/matcher\",\n  \"ownerId\": {{developerId}},\n  \"techStackIds\": [1, 2, 3]\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/projects"
+          }
+        },
+        {
+          "name": "List All Projects",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/projects"
+          }
+        },
+        {
+          "name": "Get Project By ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/projects/{{projectId}}"
+          }
+        },
+        {
+          "name": "Search Projects By Skill (Matching)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/projects/search?skill=Spring%20Boot"
+          }
+        },
+        {
+          "name": "Search Projects By Skill (Non-Matching)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/projects/search?skill=Haskell"
+          }
+        },
+        {
+          "name": "Get Projects By Developer ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/projects/developers/{{developerId}}"
+          }
+        },
+        {
+          "name": "Full Update Project (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"projectTitle\": \"DevConnect Matcher v2\",\n  \"description\": \"Refactored matching service using Spring Boot\",\n  \"githubUrl\": \"https://github.com/devconnect/matcher-v2\",\n  \"ownerId\": {{developerId}},\n  \"techStackIds\": [1, 2]\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/projects/{{projectId}}"
+          }
+        },
+        {
+          "name": "Partial Update Project (PATCH - Description Only)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Updated matcher service description\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/projects/{{projectId}}"
+          }
+        },
+        {
+          "name": "Partial Update Project (PATCH - Explicit Null Clear GitHub URL)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"githubUrl\": null\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/projects/{{projectId}}"
+          }
+        },
+        {
+          "name": "Error - Duplicate Project (409 Conflict)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"projectTitle\": \"DevConnect Matcher v2\",\n  \"description\": \"Duplicate title for same owner\",\n  \"ownerId\": {{developerId}},\n  \"techStackIds\": [1]\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/projects"
+          }
+        },
+        {
+          "name": "Error - Unknown Project ID (404 Not Found)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/projects/99999"
+          }
+        },
+        {
+          "name": "Error - Unknown Developer on Projects Lookup (404 Not Found)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/projects/developers/99999"
+          }
+        }
+      ]
+    }
+  ]
+}

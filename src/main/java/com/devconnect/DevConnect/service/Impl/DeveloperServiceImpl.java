@@ -171,25 +171,4 @@ public class DeveloperServiceImpl implements DeveloperService {
         }
         return value.trim();
     }
-
-    @Override
-    @Transactional(readOnly = true)
-    public List<Developer> getAllDevelopers() {
-        return developerRepository.findAll();
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public Optional<Developer> getDeveloperById(Long developerId) {
-        return developerRepository.findById(developerId);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public List<Developer> getDevelopersBySkill(String skill) {
-        if (skill == null || skill.isBlank()) {
-            return List.of();
-        }
-        return developerRepository.getDeveloperBySkill(skill.trim());
-    }
 }

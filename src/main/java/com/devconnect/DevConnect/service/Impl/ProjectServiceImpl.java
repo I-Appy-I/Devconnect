@@ -19,7 +19,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 @Service
@@ -247,67 +246,5 @@ public class ProjectServiceImpl implements ProjectService {
         }
         String trimmed = url.trim();
         return trimmed.isEmpty() ? null : trimmed;
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public List<Project> getAllProjects() {
-        return projectRepository.findAll();
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public Project getProjectById(Long id) {
-        return projectRepository.findById(id).orElse(null);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public List<Project> getProjectsBySkill(String skill) {
-        if (skill == null || skill.isBlank()) {
-            return List.of();
-        }
-        return projectRepository.findProjectsBySkill(skill.trim());
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public List<Project> getProjectsByDeveloperId(Long id) {
-        return projectRepository.findProjectsByDeveloperId(id);
-    }
-
-    @Override
-    @Transactional
-    public Project createProject(Project project) {
-        return projectRepository.saveAndFlush(project);
-    }
-
-    @Override
-    @Transactional
-    public Project replaceProject(Long id, Project project) {
-        return projectRepository.findById(id).map(existing -> {
-            existing.setProjectTitle(project.getProjectTitle());
-            existing.setDescription(project.getDescription());
-            existing.setGithubUrl(project.getGithubUrl());
-            return projectRepository.saveAndFlush(existing);
-        }).orElse(null);
-    }
-
-    @Override
-    @Transactional
-    public Project updateProject(Long id, Map<String, Object> updatedValues) {
-        return projectRepository.findById(id).map(existing -> {
-            if (updatedValues.containsKey("projectTitle") && updatedValues.get("projectTitle") instanceof String title) {
-                existing.setProjectTitle(title);
-            }
-            if (updatedValues.containsKey("description") && updatedValues.get("description") instanceof String desc) {
-                existing.setDescription(desc);
-            }
-            if (updatedValues.containsKey("githubUrl")) {
-                Object url = updatedValues.get("githubUrl");
-                existing.setGithubUrl(url instanceof String s ? s : null);
-            }
-            return projectRepository.saveAndFlush(existing);
-        }).orElse(null);
     }
 }
